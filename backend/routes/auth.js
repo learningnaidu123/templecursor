@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { body, validationResult } = require('express-validator');
-const User = require('../models/User');
+const { User } = require('../models');
 const auth = require('../middleware/auth');
 
 const router = express.Router();
@@ -78,26 +78,27 @@ router.post('/verify-otp', [
     otpStore.delete(phoneNumber);
 
     // Check if user exists
-    let user = await User.findOne({ phoneNumber });
+    let user = await User.findByPhoneNumber(phoneNumber);
     let isNewUser = false;
 
     if (!user) {
       // Create new user
-      user = new User({
-        phoneNumber,
-        isVerified: true
+      user = await User.create({
+        phone_number: phoneNumber,
+        first_name: '', // Will be set during profile completion
+        last_name: '', // Will be set during profile completion
+        is_verified: true
       });
-      await user.save();
       isNewUser = true;
     } else {
       // Update existing user verification status
-      user.isVerified = true;
+      user.is_verified = true;
       await user.save();
     }
 
     // Generate JWT token
     const token = jwt.sign(
-      { userId: user._id },
+      { userId: user.id },
       process.env.JWT_SECRET || 'your-secret-key',
       { expiresIn: '7d' }
     );
@@ -106,12 +107,12 @@ router.post('/verify-otp', [
       message: isNewUser ? 'User registered successfully' : 'Login successful',
       token,
       user: {
-        id: user._id,
-        phoneNumber: user.phoneNumber,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        id: user.id,
+        phoneNumber: user.phone_number,
+        firstName: user.first_name,
+        lastName: user.last_name,
         isNewUser,
-        isProfileComplete: !!(user.firstName && user.lastName)
+        isProfileComplete: !!(user.first_name && user.last_name)
       }
     });
   } catch (error) {
@@ -145,27 +146,27 @@ router.post('/complete-profile', [
     const { firstName, lastName, email } = req.body;
     
     // Update user profile
-    const user = await User.findByIdAndUpdate(
-      req.user.userId,
-      {
-        firstName,
-        lastName,
-        ...(email && { email })
-      },
-      { new: true }
-    );
-
+    const user = await User.findByPk(req.user.userId);
+    
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    user.first_name = firstName;
+    user.last_name = lastName;
+    if (email) {
+      user.email = email;
+    }
+    
+    await user.save();
+
     res.json({
       message: 'Profile completed successfully',
       user: {
-        id: user._id,
-        phoneNumber: user.phoneNumber,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        id: user.id,
+        phoneNumber: user.phone_number,
+        firstName: user.first_name,
+        lastName: user.last_name,
         email: user.email,
         isProfileComplete: true
       }
@@ -179,8 +180,7 @@ router.post('/complete-profile', [
 // Get current user
 router.get('/me', auth, async (req, res) => {
   try {
-    const user = await User.findById(req.user.userId)
-      .select('-__v');
+    const user = await User.findByPk(req.user.userId);
 
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
@@ -201,13 +201,13 @@ router.post('/logout', auth, (req, res) => {
 // Refresh token
 router.post('/refresh-token', auth, async (req, res) => {
   try {
-    const user = await User.findById(req.user.userId);
+    const user = await User.findByPk(req.user.userId);
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
     const token = jwt.sign(
-      { userId: user._id },
+      { userId: user.id },
       process.env.JWT_SECRET || 'your-secret-key',
       { expiresIn: '7d' }
     );

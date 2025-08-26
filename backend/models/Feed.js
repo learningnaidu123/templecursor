@@ -1,166 +1,173 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
 
-const feedSchema = new mongoose.Schema({
-  author: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  content: {
-    type: String,
-    required: true,
-    maxLength: 2000
-  },
-  media: [{
-    type: {
-      type: String,
-      enum: ['image', 'video'],
-      required: true
+module.exports = (sequelize, Sequelize) => {
+  const Feed = sequelize.define('Feed', {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true
     },
-    url: {
-      type: String,
-      required: true
-    },
-    thumbnail: String,
-    duration: Number // for videos
-  }],
-  likes: [{
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now
-    }
-  }],
-  comments: [{
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
+    author_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
     },
     content: {
-      type: String,
-      required: true,
-      maxLength: 500
-    },
-    likes: [{
-      user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
-      },
-      createdAt: {
-        type: Date,
-        default: Date.now
+      type: DataTypes.TEXT,
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+        len: [1, 2000]
       }
-    }],
-    createdAt: {
-      type: Date,
-      default: Date.now
+    },
+    media: {
+      type: DataTypes.JSONB,
+      defaultValue: []
+    },
+    tags: {
+      type: DataTypes.JSONB,
+      defaultValue: []
+    },
+    category: {
+      type: DataTypes.ENUM('general', 'spiritual', 'event', 'announcement', 'meditation', 'seva'),
+      defaultValue: 'general'
+    },
+    is_public: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true
+    },
+    is_approved: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true
+    },
+    is_deleted: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    view_count: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0
+    },
+    location: {
+      type: DataTypes.JSONB,
+      allowNull: true
     }
-  }],
-  shares: [{
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    },
-    platform: {
-      type: String,
-      enum: ['whatsapp', 'copy_link', 'internal']
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now
-    }
-  }],
-  saves: [{
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now
-    }
-  }],
-  tags: [{
-    type: String,
-    trim: true
-  }],
-  category: {
-    type: String,
-    enum: ['general', 'spiritual', 'event', 'announcement', 'meditation', 'seva'],
-    default: 'general'
-  },
-  isPublic: {
-    type: Boolean,
-    default: true
-  },
-  isApproved: {
-    type: Boolean,
-    default: true
-  },
-  isDeleted: {
-    type: Boolean,
-    default: false
-  },
-  viewCount: {
-    type: Number,
-    default: 0
-  },
-  location: {
-    type: {
-      type: String,
-      default: 'Point'
-    },
-    coordinates: [Number] // [longitude, latitude]
-  }
-}, {
-  timestamps: true
-});
+  }, {
+    tableName: 'feeds',
+    timestamps: true,
+    createdAt: 'created_at',
+    updatedAt: 'updated_at',
+    indexes: [
+      {
+        fields: ['author_id']
+      },
+      {
+        fields: ['category']
+      },
+      {
+        fields: ['is_public', 'is_approved', 'is_deleted']
+      },
+      {
+        fields: ['created_at']
+      }
+    ]
+  });
 
-// Indexes for better performance
-feedSchema.index({ author: 1, createdAt: -1 });
-feedSchema.index({ category: 1, createdAt: -1 });
-feedSchema.index({ tags: 1 });
-feedSchema.index({ isPublic: 1, isApproved: 1, isDeleted: 1 });
-feedSchema.index({ location: '2dsphere' });
+  // Instance methods
+  Feed.prototype.incrementViewCount = function() {
+    this.view_count += 1;
+    return this.save();
+  };
 
-// Virtual for like count
-feedSchema.virtual('likeCount').get(function() {
-  return this.likes.length;
-});
+  Feed.prototype.getLikeCount = function() {
+    return this.countLikes();
+  };
 
-// Virtual for comment count
-feedSchema.virtual('commentCount').get(function() {
-  return this.comments.length;
-});
+  Feed.prototype.getCommentCount = function() {
+    return this.countComments();
+  };
 
-// Virtual for share count
-feedSchema.virtual('shareCount').get(function() {
-  return this.shares.length;
-});
+  Feed.prototype.getShareCount = function() {
+    return this.countShares();
+  };
 
-// Method to check if user has liked
-feedSchema.methods.hasUserLiked = function(userId) {
-  return this.likes.some(like => like.user.toString() === userId.toString());
-};
-
-// Method to check if user has saved
-feedSchema.methods.hasUserSaved = function(userId) {
-  return this.saves.some(save => save.user.toString() === userId.toString());
-};
-
-// Pre-save middleware to update user stats
-feedSchema.pre('save', async function(next) {
-  if (this.isNew) {
-    const User = mongoose.model('User');
-    await User.findByIdAndUpdate(this.author, {
-      $inc: { 'stats.totalPosts': 1 }
+  // Class methods
+  Feed.findPublicPosts = function(options = {}) {
+    return this.findAll({
+      where: {
+        is_public: true,
+        is_approved: true,
+        is_deleted: false
+      },
+      include: [
+        {
+          model: sequelize.models.User,
+          as: 'author',
+          attributes: ['id', 'first_name', 'last_name', 'profile_picture']
+        }
+      ],
+      order: [['created_at', 'DESC']],
+      ...options
     });
-  }
-  next();
-});
+  };
 
-module.exports = mongoose.model('Feed', feedSchema);
+  Feed.findByAuthor = function(authorId, options = {}) {
+    return this.findAll({
+      where: {
+        author_id: authorId,
+        is_deleted: false
+      },
+      include: [
+        {
+          model: sequelize.models.User,
+          as: 'author',
+          attributes: ['id', 'first_name', 'last_name', 'profile_picture']
+        }
+      ],
+      order: [['created_at', 'DESC']],
+      ...options
+    });
+  };
+
+  Feed.findByCategory = function(category, options = {}) {
+    return this.findAll({
+      where: {
+        category: category,
+        is_public: true,
+        is_approved: true,
+        is_deleted: false
+      },
+      include: [
+        {
+          model: sequelize.models.User,
+          as: 'author',
+          attributes: ['id', 'first_name', 'last_name', 'profile_picture']
+        }
+      ],
+      order: [['created_at', 'DESC']],
+      ...options
+    });
+  };
+
+  // Hooks
+  Feed.afterCreate(async (feed) => {
+    // Update user stats
+    const { User } = sequelize.models;
+    await User.increment('stats.total_posts', {
+      where: { id: feed.author_id }
+    });
+  });
+
+  Feed.afterDestroy(async (feed) => {
+    // Update user stats
+    const { User } = sequelize.models;
+    await User.decrement('stats.total_posts', {
+      where: { id: feed.author_id }
+    });
+  });
+
+  return Feed;
+};

@@ -1,122 +1,177 @@
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const { DataTypes } = require('sequelize');
 
-const userSchema = new mongoose.Schema({
-  phoneNumber: {
-    type: String,
-    required: true,
-    unique: true,
-    trim: true
-  },
-  firstName: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  lastName: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  email: {
-    type: String,
-    trim: true,
-    lowercase: true,
-    sparse: true
-  },
-  profilePicture: {
-    type: String,
-    default: null
-  },
-  isVerified: {
-    type: Boolean,
-    default: false
-  },
-  role: {
-    type: String,
-    enum: ['user', 'admin', 'moderator'],
-    default: 'user'
-  },
-  skills: [{
-    type: String,
-    trim: true
-  }],
-  hobbies: [{
-    type: String,
-    trim: true
-  }],
-  bio: {
-    type: String,
-    maxLength: 500
-  },
-  dateOfBirth: {
-    type: Date
-  },
-  gender: {
-    type: String,
-    enum: ['male', 'female', 'other']
-  },
-  address: {
-    street: String,
-    city: String,
-    state: String,
-    pincode: String
-  },
-  preferences: {
-    notifications: {
-      push: { type: Boolean, default: true },
-      email: { type: Boolean, default: false },
-      sms: { type: Boolean, default: false }
+module.exports = (sequelize, Sequelize) => {
+  const User = sequelize.define('User', {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true
     },
-    privacy: {
-      profileVisibility: { type: String, enum: ['public', 'private', 'friends'], default: 'public' },
-      showPhoneNumber: { type: Boolean, default: false }
+    phone_number: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+      validate: {
+        notEmpty: true
+      }
+    },
+    first_name: {
+      type: DataTypes.STRING(50),
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+        len: [2, 50]
+      }
+    },
+    last_name: {
+      type: DataTypes.STRING(50),
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+        len: [2, 50]
+      }
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      unique: true,
+      validate: {
+        isEmail: true
+      }
+    },
+    profile_picture: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    is_verified: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    role: {
+      type: DataTypes.ENUM('user', 'admin', 'moderator'),
+      defaultValue: 'user'
+    },
+    skills: {
+      type: DataTypes.JSONB,
+      defaultValue: []
+    },
+    hobbies: {
+      type: DataTypes.JSONB,
+      defaultValue: []
+    },
+    bio: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+      validate: {
+        len: [0, 500]
+      }
+    },
+    date_of_birth: {
+      type: DataTypes.DATEONLY,
+      allowNull: true
+    },
+    gender: {
+      type: DataTypes.ENUM('male', 'female', 'other'),
+      allowNull: true
+    },
+    address: {
+      type: DataTypes.JSONB,
+      defaultValue: {
+        street: null,
+        city: null,
+        state: null,
+        pincode: null
+      }
+    },
+    preferences: {
+      type: DataTypes.JSONB,
+      defaultValue: {
+        notifications: {
+          push: true,
+          email: false,
+          sms: false
+        },
+        privacy: {
+          profile_visibility: 'public',
+          show_phone_number: false
+        }
+      }
+    },
+    stats: {
+      type: DataTypes.JSONB,
+      defaultValue: {
+        total_posts: 0,
+        total_likes: 0,
+        total_comments: 0,
+        meditation_rounds: 0,
+        sevas_completed: 0
+      }
+    },
+    is_active: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true
+    },
+    last_seen: {
+      type: DataTypes.DATE,
+      defaultValue: DataTypes.NOW
     }
-  },
-  stats: {
-    totalPosts: { type: Number, default: 0 },
-    totalLikes: { type: Number, default: 0 },
-    totalComments: { type: Number, default: 0 },
-    meditationRounds: { type: Number, default: 0 },
-    sevasCompleted: { type: Number, default: 0 }
-  },
-  isActive: {
-    type: Boolean,
-    default: true
-  },
-  lastSeen: {
-    type: Date,
-    default: Date.now
-  }
-}, {
-  timestamps: true
-});
+  }, {
+    tableName: 'users',
+    timestamps: true,
+    createdAt: 'created_at',
+    updatedAt: 'updated_at',
+    indexes: [
+      {
+        unique: true,
+        fields: ['phone_number']
+      },
+      {
+        fields: ['email']
+      },
+      {
+        fields: ['role']
+      },
+      {
+        fields: ['is_active']
+      }
+    ]
+  });
 
-// Index for better query performance
-userSchema.index({ phoneNumber: 1 });
-userSchema.index({ email: 1 });
-userSchema.index({ role: 1 });
-userSchema.index({ isActive: 1 });
+  // Instance methods
+  User.prototype.getPublicProfile = function() {
+    const userData = this.toJSON();
+    delete userData.phone_number;
+    delete userData.email;
+    delete userData.preferences;
+    delete userData.is_active;
+    return userData;
+  };
 
-// Virtual for full name
-userSchema.virtual('fullName').get(function() {
-  return `${this.firstName} ${this.lastName}`;
-});
+  User.prototype.getFullName = function() {
+    return `${this.first_name} ${this.last_name}`;
+  };
 
-// Method to get public profile
-userSchema.methods.getPublicProfile = function() {
-  const userObject = this.toObject();
-  delete userObject.phoneNumber;
-  delete userObject.email;
-  delete userObject.preferences;
-  delete userObject.isActive;
-  return userObject;
+  // Class methods
+  User.findByPhoneNumber = function(phoneNumber) {
+    return this.findOne({ where: { phone_number: phoneNumber } });
+  };
+
+  User.findActiveUsers = function() {
+    return this.findAll({ where: { is_active: true } });
+  };
+
+  User.findByRole = function(role) {
+    return this.findAll({ where: { role: role } });
+  };
+
+  // Hooks
+  User.beforeCreate(async (user) => {
+    user.last_seen = new Date();
+  });
+
+  User.beforeUpdate(async (user) => {
+    user.last_seen = new Date();
+  });
+
+  return User;
 };
-
-// Pre-save middleware to update lastSeen
-userSchema.pre('save', function(next) {
-  this.lastSeen = new Date();
-  next();
-});
-
-module.exports = mongoose.model('User', userSchema);
