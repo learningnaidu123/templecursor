@@ -88,7 +88,7 @@ router.post('/verify-otp', [
         first_name: '', // Will be set during profile completion
         last_name: '', // Will be set during profile completion
         is_verified: true
-      });
+      }, { validate: false });
       isNewUser = true;
     } else {
       // Update existing user verification status

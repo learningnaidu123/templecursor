@@ -1,97 +1,284 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Thayil Sree Shankaranarayan Temple App
 
-# Getting Started
+A comprehensive React Native mobile application for the Thayil Sree Shankaranarayan Temple community in Kerala, India.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 🏛️ About
 
-## Step 1: Start Metro
+This app serves as a digital platform for temple devotees to:
+- Track their daily spiritual practices (Sadhana)
+- Connect with the temple community through social feeds
+- Book temple services (Sevas)
+- Stay updated with temple events
+- Manage family connections
+- Access Hindu calendar and auspicious timings (Muhurtas)
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## ✨ Features
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### 🏠 Home
+- Welcome banner with temple information
+- Quick access to key features
+- Upcoming events showcase
+- Community stars recognition
+- Available sevas overview
 
-```sh
-# Using npm
-npm start
+### 🧘‍♀️ Sadhana Tracker
+- Daily meditation round tracking
+- Progress visualization with streaks
+- Weekly progress charts
+- Today's muhurtas widget
+- Hindu calendar integration
+- Spiritual practice tips
 
-# OR using Yarn
-yarn start
+### 📱 Community Feeds
+- Social media-like community posts
+- Text, image, and video support
+- Like, comment, share, and save functionality
+- User following system
+- Post creation with tags
+- Community engagement features
+
+### 👨‍👩‍👧‍👦 Family Tree
+- Interactive family tree creation
+- Step-by-step onboarding process
+- Family member management
+- Relationship tracking
+- Privacy controls
+- Form and tree view modes
+
+### ⚙️ Settings & Profile
+- Comprehensive user profile management
+- Personal information editing
+- Skills and hobbies tracking
+- Notification preferences
+- Privacy and security settings
+- App customization options
+
+### 📅 Events & Sevas
+- Temple events discovery and registration
+- Seva booking and management
+- Event categories and filtering
+- Participant tracking
+- Booking confirmations
+
+## 🛠️ Technical Stack
+
+- **Framework**: React Native CLI (0.72.7)
+- **Language**: TypeScript
+- **Navigation**: React Navigation v6
+- **UI Components**: React Native Paper
+- **Icons**: React Native Vector Icons
+- **State Management**: React Hooks
+- **HTTP Client**: Axios
+- **Date Handling**: Moment.js
+- **Storage**: AsyncStorage
+- **Compatibility**: Node.js 18+
+
+## 📱 Platform Support
+
+- ✅ Android (Primary)
+- ✅ iOS (Secondary)
+- 🔄 Web (Future consideration)
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18 or higher
+- React Native CLI
+- Android Studio (for Android development)
+- Xcode (for iOS development, macOS only)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd TempleApp
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **iOS specific setup** (macOS only)
+   ```bash
+   cd ios
+   pod install
+   cd ..
+   ```
+
+4. **Start Metro bundler**
+   ```bash
+   npx react-native start
+   ```
+
+5. **Run the app**
+
+   **Android:**
+   ```bash
+   npx react-native run-android
+   ```
+
+   **iOS:**
+   ```bash
+   npx react-native run-ios
+   ```
+
+## 🏗️ Project Structure
+
+```
+TempleApp/
+├── src/
+│   ├── components/          # Reusable UI components
+│   ├── screens/            # App screens
+│   ├── navigation/         # Navigation configuration
+│   ├── services/           # API and external services
+│   ├── utils/              # Utility functions
+│   ├── assets/             # Images, icons, and static files
+│   ├── types/              # TypeScript type definitions
+│   ├── hooks/              # Custom React hooks
+│   └── store/              # State management (future)
+├── android/                # Android-specific files
+├── ios/                    # iOS-specific files
+├── App.tsx                 # Main app component
+└── package.json            # Dependencies and scripts
 ```
 
-## Step 2: Build and run your app
+## 🎨 Design System
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Color Palette
+- **Primary**: Saddle Brown (#8B4513) - Traditional temple color
+- **Secondary**: Goldenrod (#DAA520) - Auspicious color
+- **Tertiary**: Peru (#CD853F) - Warm brown
+- **Background**: Cornsilk (#FFF8DC) - Light cream
+- **Surface**: White (#FFFFFF)
+- **Success**: Green (#4CAF50)
+- **Warning**: Orange (#FF9800)
+- **Error**: Red (#B00020)
+
+### Typography
+- **Display**: Large headings and titles
+- **Headline**: Section headers
+- **Title**: Card titles and important text
+- **Body**: Main content text
+- **Label**: Form labels and small text
+
+## 🔌 API Integration
+
+The app is designed to integrate with the existing temple backend API:
+
+- **Base URL**: Configurable backend endpoint
+- **Authentication**: JWT-based authentication
+- **Endpoints**: 
+  - `/api/auth/*` - Authentication
+  - `/api/users/*` - User management
+  - `/api/feeds/*` - Community posts
+  - `/api/sadhana/*` - Spiritual practice tracking
+  - `/api/family-tree/*` - Family tree management
+  - `/api/events/*` - Temple events
+  - `/api/sevas/*` - Temple services
+
+## 📱 Screen Navigation
+
+```
+App Navigator
+├── Home Stack
+│   ├── Home Screen
+│   ├── Events Screen
+│   └── Sevas Screen
+├── Sadhana Stack
+│   ├── Sadhana Screen
+│   └── Hindu Calendar Screen
+├── Feeds Stack
+│   ├── Feeds Screen
+│   ├── Create Post Screen
+│   └── Post Detail Screen
+├── Family Tree Stack
+│   └── Family Tree Screen
+└── Settings Stack
+    ├── Settings Screen
+    ├── Profile Screen
+    ├── Saved Posts Screen
+    ├── Notifications Screen
+    └── Feedback Screen
+```
+
+## 🔒 Security Features
+
+- JWT token management
+- Secure storage for sensitive data
+- Input validation and sanitization
+- Privacy controls for user data
+- Secure API communication
+
+## 📊 Performance Optimization
+
+- Lazy loading for components
+- Image optimization
+- Efficient navigation
+- Memory management
+- Background task handling
+
+## 🧪 Testing
+
+- Unit tests with Jest
+- Component testing with React Native Testing Library
+- Integration testing setup
+- E2E testing with Detox (future)
+
+## 📦 Build & Deployment
 
 ### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```bash
+cd android
+./gradlew assembleRelease
 ```
 
 ### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+cd ios
+xcodebuild -workspace TempleApp.xcworkspace -scheme TempleApp -configuration Release
 ```
 
-Then, and every time you update your native dependencies, run:
+## 🤝 Contributing
 
-```sh
-bundle exec pod install
-```
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## 📄 License
 
-```sh
-# Using npm
-npm run ios
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-# OR using Yarn
-yarn ios
-```
+## 🙏 Acknowledgments
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+- Thayil Sree Shankaranarayan Temple community
+- React Native community
+- Open source contributors
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 📞 Support
 
-## Step 3: Modify your app
+For support and questions:
+- Create an issue in the repository
+- Contact the development team
+- Check the documentation
 
-Now that you have successfully run the app, let's make changes!
+## 🔮 Future Enhancements
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+- [ ] Real-time notifications
+- [ ] Video calling for community
+- [ ] Advanced analytics dashboard
+- [ ] Multi-language support
+- [ ] Offline mode
+- [ ] Push notifications
+- [ ] Integration with external Hindu calendar APIs
+- [ ] Machine learning for personalized recommendations
+- [ ] Advanced search functionality
+- [ ] Social media integration
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+---
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+**Built with ❤️ for the Thayil Sree Shankaranarayan Temple community**
